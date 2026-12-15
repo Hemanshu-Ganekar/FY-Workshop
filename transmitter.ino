@@ -1,5 +1,5 @@
 #include <Wire.h>
-#include <ESP8266WiFi.h>
+#include <ESP8266WiFi.h> 
 #include <espnow.h>
 #include <MPU6050_light.h>
 
@@ -8,9 +8,9 @@
 #define SCL_PIN 5
 #define BUTTON_PIN 14
 
-MPU6050 mpu(Wire);
+MPU6050 mpu(Wire); 
 
-uint8_t mac_address[] = {0x00, 0x70, 0x07, 0xB0, 0xB5, 0x30};
+uint8_t mac_address[] = {0x08, 0x3A, 0xF2, 0xE0, 0xD4, 0x84};
 
 struct esp_data_packet {
   int left_motor=0;
