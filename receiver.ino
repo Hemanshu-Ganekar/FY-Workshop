@@ -2,13 +2,17 @@
 #include <WiFi.h>
 #include <esp_wifi.h>
 
+#include <Adafruit_NeoPixel.h>
+
 #define IN1 32
 #define IN2 33
 #define ENA 25
 #define IN3 26
 #define IN4 27
 #define ENB 13
-  
+#define LED_INDICATOR 8
+#define LED_COUNT 1
+
 #define FORKLIFT_IN1 18
 #define FORKLIFT_IN2 19
 #define FORKLIFT_ENA 23
@@ -24,6 +28,7 @@ esp_data_packet motor_pwms;
 bool is_connected = false;
 long last_packet_time;
 
+Adafruit_NeoPixel strip(LED_COUNT, LED_INDICATOR, NEO_GRB + NEO_KHZ800);
 
 void move_forward(int inA, int inB, int enPin, int speed) {
   digitalWrite(inA, HIGH);
@@ -75,8 +80,16 @@ void setup() {
   // Serial.begin(115200);
   // delay(1000);
 
+  strip.begin();
+  strip.setBrightness(40); 
+  strip.clear();
+  strip.show();
+
   Serial.println();
   // Serial.println("ESP32 RECEIVER STARTING...");
+
+  strip.setPixelColor(0, strip.Color(0, 0, 255));
+  strip.show();
 
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
@@ -98,16 +111,23 @@ void setup() {
 
   if (esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE) != ESP_OK) {
     // Serial.println("Failed to set WiFi channel!");
+    strip.setPixelColor(0, strip.Color(255, 0, 0));
+    strip.show();
+  
     return;
   }
 
   if (esp_now_init() != ESP_OK) {
     // Serial.println("ESP-NOW initialization failed!");
+    strip.setPixelColor(0, strip.Color(255, 0, 0));
+    strip.show();
     return;
   }
 
   esp_now_register_recv_cb(receive_data);
   // Serial.println("ESP32 Receiver ready on channel 1!");
+  strip.setPixelColor(0, strip.Color(0, 255, 0));
+  strip.show();
 }
 
 void loop() {
@@ -115,6 +135,8 @@ void loop() {
   if (is_connected && millis() - last_packet_time > 500) {
     is_connected = false;
     motor_pwms = {};
+    strip.setPixelColor(0, strip.Color(255, 0, 0));
+    strip.show();
     stop_all_motors();
     Serial.println("SIGNAL LOST - All motors stopped!");
   }
